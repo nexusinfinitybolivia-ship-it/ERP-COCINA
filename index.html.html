@@ -1,0 +1,618 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);font-size:13px}
+.app{display:grid;grid-template-columns:200px 1fr;grid-template-rows:48px 1fr;min-height:900px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-tertiary)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.topbar-logo{font-weight:500;font-size:14px;color:var(--color-text-primary);letter-spacing:-0.3px}
+.topbar-badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#E1F5EE;color:#085041}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.top-stat{font-size:12px;color:var(--color-text-secondary);padding:4px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary)}
+.top-stat span{font-weight:500;color:var(--color-text-primary)}
+.sidebar{background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:12px 0;display:flex;flex-direction:column;gap:2px}
+.nav-section{font-size:10px;color:var(--color-text-tertiary);padding:8px 14px 4px;letter-spacing:0.5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-radius:0;transition:background 0.15s}
+.nav-item:hover{background:var(--color-background-secondary)}
+.nav-item.active{background:#E1F5EE;color:#085041;font-weight:500}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.6;flex-shrink:0}
+.nav-count{margin-left:auto;font-size:11px;background:#FAECE7;color:#712B13;padding:1px 6px;border-radius:10px}
+.main{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.section-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.metrics-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.metric-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500;line-height:1}
+.metric-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
+.metric-ok{color:#1D9E75}
+.metric-warn{color:#BA7517}
+.metric-danger{color:#E24B4A}
+.channels-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.channel-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;transition:border-color 0.15s}
+.channel-card:hover{border-color:var(--color-border-secondary)}
+.channel-card.active-ch{border:1.5px solid #1D9E75}
+.ch-icon{width:28px;height:28px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:6px}
+.ch-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.ch-sub{font-size:11px;color:var(--color-text-secondary)}
+.ch-count{margin-top:4px;font-size:11px;font-weight:500}
+.kds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kds-station{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.kds-header{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--color-border-tertiary)}
+.kds-title{font-size:12px;font-weight:500}
+.kds-queue{font-size:11px;color:var(--color-text-secondary)}
+.kds-orders{display:flex;flex-direction:column;gap:0}
+.kds-order{padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:background 0.12s}
+.kds-order:last-child{border-bottom:none}
+.kds-order:hover{background:var(--color-background-secondary)}
+.kds-order-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.kds-order-id{font-size:11px;font-weight:500}
+.kds-time{font-size:11px;padding:1px 6px;border-radius:10px;font-weight:500}
+.time-ok{background:#EAF3DE;color:#27500A}
+.time-warn{background:#FAEEDA;color:#633806}
+.time-hot{background:#FCEBEB;color:#791F1F}
+.kds-dish{font-size:12px;color:var(--color-text-primary)}
+.kds-custom{font-size:11px;color:#185FA5;margin-top:2px;padding:2px 6px;background:#E6F1FB;border-radius:4px;display:inline-block}
+.kds-channel{font-size:10px;color:var(--color-text-tertiary);margin-top:2px}
+.kds-eta{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+.eta-badge{font-size:11px;font-weight:500;padding:2px 7px;border-radius:10px;background:#E1F5EE;color:#085041}
+.eta-queue{font-size:11px;color:#BA7517;font-weight:500}
+.bump-btn{margin:6px 12px 8px;width:calc(100% - 24px);font-size:11px;padding:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.bump-btn:hover{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.comanda-panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.cp-header{padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.cp-filters{display:flex;gap:6px;padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);flex-wrap:wrap}
+.filter-pill{font-size:11px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-secondary)}
+.filter-pill.on{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.cp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cp-table th{padding:7px 12px;text-align:left;font-size:11px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-weight:400;background:var(--color-background-secondary)}
+.cp-table td{padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+.cp-table tr:last-child td{border-bottom:none}
+.cp-table tr:hover td{background:var(--color-background-secondary)}
+.status-pill{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;white-space:nowrap}
+.s-queue{background:#FAEEDA;color:#633806}
+.s-prep{background:#E6F1FB;color:#0C447C}
+.s-ready{background:#EAF3DE;color:#27500A}
+.s-cancel{background:#FCEBEB;color:#791F1F}
+.src-pill{font-size:10px;padding:1px 6px;border-radius:8px;font-weight:500}
+.src-app{background:#EEEDFE;color:#3C3489}
+.src-mesero{background:#E1F5EE;color:#085041}
+.src-wa{background:#EAF3DE;color:#27500A}
+.src-web{background:#E6F1FB;color:#0C447C}
+.custom-flag{font-size:10px;padding:1px 6px;border-radius:6px;background:#FAECE7;color:#712B13;margin-left:4px}
+.eta-cell{font-weight:500;white-space:nowrap}
+.action-btn{font-size:11px;padding:3px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:transparent;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.action-btn:hover{background:var(--color-background-secondary)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.mini-header{padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.mini-row{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.mini-row:last-child{border-bottom:none}
+.progress-bar{height:4px;background:var(--color-background-tertiary);border-radius:2px;margin-top:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px}
+.bar-ok{background:#1D9E75}
+.bar-warn{background:#EF9F27}
+.bar-danger{background:#E24B4A}
+.new-comanda-form{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-label{font-size:11px;color:var(--color-text-secondary)}
+.form-input{font-size:12px;padding:6px 8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.form-input:focus{outline:none;border-color:#1D9E75}
+.send-btn{padding:7px 20px;background:#1D9E75;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font-sans)}
+.send-btn:hover{background:#0F6E56}
+.alert-banner{padding:8px 14px;border-radius:var(--border-radius-md);font-size:12px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.alert-warn{background:#FAEEDA;color:#633806;border:0.5px solid #EF9F27}
+.alert-danger{background:#FCEBEB;color:#791F1F;border:0.5px solid #E24B4A}
+</style>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-logo">CocinaERP</div>
+    <div class="topbar-badge">Turno tarde — activo</div>
+    <div class="topbar-right">
+      <div class="top-stat">Cola total: <span id="total-queue">8</span> pedidos</div>
+      <div class="top-stat">Tiempo prom: <span id="avg-time">14</span> min</div>
+      <div class="top-stat" id="clock-el">--:--</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="nav-section">Cocina</div>
+    <div class="nav-item active" onclick="showView('kds')"><div class="nav-dot"></div>Pantallas KDS<div class="nav-count" id="kds-cnt">8</div></div>
+    <div class="nav-item" onclick="showView('comandas')"><div class="nav-dot"></div>Comandas<div class="nav-count" id="cmd-cnt">8</div></div>
+    <div class="nav-item" onclick="showView('nueva')"><div class="nav-dot"></div>Nueva comanda</div>
+    <div class="nav-section">Módulos</div>
+    <div class="nav-item" onclick="showView('inventario')"><div class="nav-dot"></div>Inventario</div>
+    <div class="nav-item" onclick="showView('reservas')"><div class="nav-dot"></div>Reservaciones</div>
+    <div class="nav-item" onclick="showView('reportes')"><div class="nav-dot"></div>Reportes</div>
+    <div class="nav-section">Canales</div>
+    <div class="nav-item" onclick="filterChannel('app')"><div class="nav-dot"></div>App cliente<div class="nav-count">3</div></div>
+    <div class="nav-item" onclick="filterChannel('mesero')"><div class="nav-dot"></div>App mesero<div class="nav-count">2</div></div>
+    <div class="nav-item" onclick="filterChannel('wa')"><div class="nav-dot"></div>WhatsApp<div class="nav-count">2</div></div>
+    <div class="nav-item" onclick="filterChannel('web')"><div class="nav-dot"></div>Web<div class="nav-count">1</div></div>
+  </div>
+
+  <div class="main" id="main-content">
+
+    <div id="view-kds">
+      <div class="alert-banner alert-warn" id="alert-delay" style="display:none">
+        Retraso detectado en estación Grill — pedidos #014 y #017 superaron SLA de 20 min
+      </div>
+
+      <div class="section-title">Métricas del turno</div>
+      <div class="metrics-row" style="margin-bottom:14px">
+        <div class="metric-card">
+          <div class="metric-label">En cola</div>
+          <div class="metric-value metric-warn" id="m-queue">8</div>
+          <div class="metric-sub">pedidos activos</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tiempo prom prep</div>
+          <div class="metric-value metric-ok" id="m-avg">14 min</div>
+          <div class="metric-sub">objetivo: 18 min</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Completados hoy</div>
+          <div class="metric-value">47</div>
+          <div class="metric-sub">desde las 12:00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Personalizadas</div>
+          <div class="metric-value metric-warn">5</div>
+          <div class="metric-sub">con modificadores</div>
+        </div>
+      </div>
+
+      <div class="section-title">Canales activos</div>
+      <div class="channels-row" style="margin-bottom:14px">
+        <div class="channel-card active-ch" onclick="filterChannel('all')">
+          <div class="ch-icon" style="background:#E1F5EE;color:#085041">A</div>
+          <div class="ch-name">App cliente</div>
+          <div class="ch-sub">Pedido directo</div>
+          <div class="ch-count" style="color:#1D9E75">3 activos</div>
+        </div>
+        <div class="channel-card" onclick="filterChannel('mesero')">
+          <div class="ch-icon" style="background:#EEEDFE;color:#3C3489">M</div>
+          <div class="ch-name">App mesero</div>
+          <div class="ch-sub">Tablet / PDA</div>
+          <div class="ch-count" style="color:#534AB7">2 activos</div>
+        </div>
+        <div class="channel-card" onclick="filterChannel('wa')">
+          <div class="ch-icon" style="background:#EAF3DE;color:#27500A">W</div>
+          <div class="ch-name">WhatsApp</div>
+          <div class="ch-sub">Bot integrado</div>
+          <div class="ch-count" style="color:#3B6D11">2 activos</div>
+        </div>
+        <div class="channel-card" onclick="filterChannel('web')">
+          <div class="ch-icon" style="background:#E6F1FB;color:#0C447C">W</div>
+          <div class="ch-name">Web</div>
+          <div class="ch-sub">Orden online</div>
+          <div class="ch-count" style="color:#185FA5">1 activo</div>
+        </div>
+      </div>
+
+      <div class="section-title">Estaciones KDS — cola en tiempo real</div>
+      <div class="kds-grid">
+
+        <div class="kds-station">
+          <div class="kds-header">
+            <div class="kds-title">Grill / plancha</div>
+            <div class="kds-queue" id="grill-q">3 en cola</div>
+          </div>
+          <div class="kds-orders" id="grill-orders">
+            <div class="kds-order">
+              <div class="kds-order-top">
+                <div class="kds-order-id">#017 — Mesa 4</div>
+                <div class="kds-time time-hot">22 min</div>
+              </div>
+              <div class="kds-dish">Lomo a la plancha (x2)</div>
+              <div class="kds-custom">Sin sal — alérgeno: lactosa</div>
+              <div class="kds-channel">App mesero · Juan P.</div>
+              <div class="kds-eta">ETA estimado: <span class="eta-badge">ahora</span> <span class="eta-queue" style="margin-left:4px">DEMORADO</span></div>
+            </div>
+            <div class="kds-order">
+              <div class="kds-order-top">
+                <div class="kds-order-id">#021 — Mesa 7</div>
+                <div class="kds-time time-warn">12 min</div>
+              </div>
+              <div class="kds-dish">Pollo a la parrilla</div>
+              <div class="kds-custom">Término medio — sin picante</div>
+              <div class="kds-channel">App cliente · canal digital</div>
+              <div class="kds-eta">ETA estimado: <span class="eta-badge">6 min</span></div>
+            </div>
+            <div class="kds-order">
+              <div class="kds-order-top">
+                <div class="kds-order-id">#023 — Delivery</div>
+                <div class="kds-time time-ok">4 min</div>
+              </div>
+              <div class="kds-dish">Churrasco + papas</div>
+              <div class="kds-channel">WhatsApp bot</div>
+              <div class="kds-eta">ETA estimado: <span class="eta-badge">14 min</span></div>
+            </div>
+          </div>
+          <button class="bump-btn" onclick="bumpGrill()">Marcar completado</button>
+        </div>
+
+        <div class="kds-station">
+          <div class="kds-header">
+            <div class="kds-title">Fríos / ensaladas</div>
+            <div class="kds-queue">2 en cola</div>
+          </div>
+          <div class="kds-orders">
+            <div class="kds-order">
+              <div class="kds-order-top">
+                <div class="kds-order-id">#019 — Mesa 2</div>
+                <div class="kds-time time-warn">9 min</div>
+              </div>
+              <div class="kds-dish">Ensalada César (x2)</div>
+              <div class="kds-custom">Sin crutones — aderezo aparte</div>
+              <div class="kds-channel">Web online order</div>
+              <div class="kds-eta">ETA estimado: <span class="eta-badge">4 min</span></div>
+            </div>
+            <div class="kds-order">
+              <div class="kds-order-top">
+                <div class="kds-order-id">#022 — Mesa 9</div>
+                <div class="kds-time time-ok">2 min</div>
+              </div>
+              <div class="kds-dish">Ceviche clásico</div>
+              <div class="kds-channel">App cliente · canal digital</div>
+              <div class="kds-eta">ETA estimado: <span class="eta-badge">10 min</span></div>
+            </div>
+          </div>
+          <button class="bump-btn" onclick="bumpFrios()">Marcar completado</button>
+        </div>
+
+        <div class="kds-station">
+          <div class="kds-header">
+            <div class="kds-title">Pastelería / postres</div>
+            <div class="kds-queue">1 en cola</div>
+          </div>
+          <div class="kds-orders">
+            <div class="kds-order">
+              <div class="kds-order-top">
+                <div class="kds-order-id">#020 — Mesa 5</div>
+                <div class="kds-time time-ok">6 min</div>
+              </div>
+              <div class="kds-dish">Fondant de chocolate</div>
+              <div class="kds-custom">Sin gluten — aviso de alérgeno</div>
+              <div class="kds-channel">App mesero · María L.</div>
+              <div class="kds-eta">ETA estimado: <span class="eta-badge">9 min</span></div>
+            </div>
+          </div>
+          <button class="bump-btn">Marcar completado</button>
+        </div>
+
+      </div>
+
+      <div class="two-col" style="margin-top:14px">
+        <div class="mini-card">
+          <div class="mini-header">Stock crítico <span style="font-size:11px;color:#E24B4A;font-weight:400">2 alertas</span></div>
+          <div class="mini-row">
+            <div>
+              <div style="font-weight:500">Lomo de res</div>
+              <div class="progress-bar" style="width:120px"><div class="progress-fill bar-danger" style="width:18%"></div></div>
+            </div>
+            <div style="color:#E24B4A;font-weight:500">1.2 kg</div>
+          </div>
+          <div class="mini-row">
+            <div>
+              <div style="font-weight:500">Crema de leche</div>
+              <div class="progress-bar" style="width:120px"><div class="progress-fill bar-warn" style="width:35%"></div></div>
+            </div>
+            <div style="color:#BA7517;font-weight:500">0.8 L</div>
+          </div>
+          <div class="mini-row">
+            <div>
+              <div style="font-weight:500">Papas fritas</div>
+              <div class="progress-bar" style="width:120px"><div class="progress-fill bar-ok" style="width:72%"></div></div>
+            </div>
+            <div style="color:#1D9E75;font-weight:500">3.6 kg</div>
+          </div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-header">Personal en turno <span style="font-size:11px;color:var(--color-text-secondary);font-weight:400">4 activos</span></div>
+          <div class="mini-row"><div>Chef Carlos M.</div><div style="background:#E1F5EE;color:#085041;font-size:11px;padding:2px 8px;border-radius:10px">Grill</div></div>
+          <div class="mini-row"><div>Cocinero Pedro A.</div><div style="background:#EEEDFE;color:#3C3489;font-size:11px;padding:2px 8px;border-radius:10px">Fríos</div></div>
+          <div class="mini-row"><div>Repostería Ana V.</div><div style="background:#FAEEDA;color:#633806;font-size:11px;padding:2px 8px;border-radius:10px">Pastelería</div></div>
+          <div class="mini-row"><div>Expedición Luis R.</div><div style="background:#FAECE7;color:#712B13;font-size:11px;padding:2px 8px;border-radius:10px">Pase</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-comandas" style="display:none">
+      <div class="comanda-panel">
+        <div class="cp-header">
+          <div style="font-size:13px;font-weight:500">Todas las comandas — turno actual</div>
+          <div style="display:flex;gap:6px">
+            <select class="form-input" id="filter-status" onchange="renderTable()" style="font-size:11px;padding:3px 6px">
+              <option value="all">Todos los estados</option>
+              <option value="queue">En cola</option>
+              <option value="prep">En preparación</option>
+              <option value="ready">Listo</option>
+            </select>
+          </div>
+        </div>
+        <div class="cp-filters">
+          <div class="filter-pill on" onclick="toggleFilter(this,'all')">Todos</div>
+          <div class="filter-pill" onclick="toggleFilter(this,'app')">App cliente</div>
+          <div class="filter-pill" onclick="toggleFilter(this,'mesero')">Mesero</div>
+          <div class="filter-pill" onclick="toggleFilter(this,'wa')">WhatsApp</div>
+          <div class="filter-pill" onclick="toggleFilter(this,'web')">Web</div>
+          <div class="filter-pill" onclick="toggleFilter(this,'custom')">Con personalización</div>
+        </div>
+        <table class="cp-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Origen</th><th>Mesa / Cliente</th><th>Platillo</th><th>Personalización</th><th>Cola</th><th>ETA</th><th>Estado</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="cmd-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-nueva" style="display:none">
+      <div class="new-comanda-form">
+        <div style="font-size:13px;font-weight:500;margin-bottom:12px">Nueva comanda manual</div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Canal de origen</div>
+            <select class="form-input" id="new-channel">
+              <option value="mesero">App mesero</option>
+              <option value="app">App cliente</option>
+              <option value="wa">WhatsApp</option>
+              <option value="web">Web</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Mesa / Cliente</div>
+            <input class="form-input" id="new-table" placeholder="Ej: Mesa 3 / Pedro R." />
+          </div>
+          <div class="form-group">
+            <div class="form-label">Estación destino</div>
+            <select class="form-input" id="new-station">
+              <option>Grill / plancha</option>
+              <option>Fríos / ensaladas</option>
+              <option>Pastelería</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="grid-column:1/3">
+            <div class="form-label">Platillo</div>
+            <input class="form-input" id="new-dish" placeholder="Nombre del platillo" />
+          </div>
+          <div class="form-group">
+            <div class="form-label">Cantidad</div>
+            <input class="form-input" id="new-qty" type="number" value="1" min="1" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <div class="form-label">Solicitudes personalizadas</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px" id="custom-tags">
+            <div class="filter-pill" onclick="addTag(this,'Sin gluten')">+ Sin gluten</div>
+            <div class="filter-pill" onclick="addTag(this,'Sin sal')">+ Sin sal</div>
+            <div class="filter-pill" onclick="addTag(this,'Sin lactosa')">+ Sin lactosa</div>
+            <div class="filter-pill" onclick="addTag(this,'Término medio')">+ Término medio</div>
+            <div class="filter-pill" onclick="addTag(this,'Aderezo aparte')">+ Aderezo aparte</div>
+            <div class="filter-pill" onclick="addTag(this,'Sin picante')">+ Sin picante</div>
+          </div>
+          <input class="form-input" id="new-notes" placeholder="Nota libre del cliente..." style="width:100%" />
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="send-btn" onclick="sendComanda()">Enviar a cocina</button>
+          <div id="eta-preview" style="font-size:12px;color:var(--color-text-secondary)"></div>
+        </div>
+        <div id="send-confirm" style="display:none;margin-top:10px;padding:8px 12px;background:#E1F5EE;color:#085041;border-radius:var(--border-radius-md);font-size:12px"></div>
+      </div>
+    </div>
+
+    <div id="view-inventario" style="display:none">
+      <div class="mini-card">
+        <div class="mini-header">Inventario en tiempo real — descuento automático por receta</div>
+        <div style="padding:10px 12px">
+          <table class="cp-table" style="font-size:12px">
+            <thead><tr><th>Ingrediente</th><th>Stock actual</th><th>Mínimo</th><th>Estado</th><th>Proveedor</th></tr></thead>
+            <tbody>
+              <tr><td>Lomo de res</td><td>1.2 kg</td><td>3 kg</td><td><span class="status-pill s-cancel">Crítico</span></td><td>Carnes El Rey</td></tr>
+              <tr><td>Crema de leche</td><td>0.8 L</td><td>2 L</td><td><span class="status-pill s-queue">Bajo</span></td><td>Lácteos Sur</td></tr>
+              <tr><td>Papas fritas</td><td>3.6 kg</td><td>2 kg</td><td><span class="status-pill s-ready">OK</span></td><td>Agro Centro</td></tr>
+              <tr><td>Pollo entero</td><td>4.2 kg</td><td>3 kg</td><td><span class="status-pill s-ready">OK</span></td><td>Avícola Norte</td></tr>
+              <tr><td>Chocolate fondant</td><td>0.5 kg</td><td>1 kg</td><td><span class="status-pill s-queue">Bajo</span></td><td>Dulcería Central</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-reservas" style="display:none">
+      <div class="mini-card">
+        <div class="mini-header">Reservaciones — hoy</div>
+        <div style="padding:10px 12px">
+          <table class="cp-table" style="font-size:12px">
+            <thead><tr><th>Hora</th><th>Cliente</th><th>Personas</th><th>Mesa</th><th>Canal</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>13:00</td><td>Familia Rodríguez</td><td>5</td><td>Mesa 6</td><td><span class="src-pill src-wa">WhatsApp</span></td><td><span class="status-pill s-ready">Confirmada</span></td></tr>
+              <tr><td>14:30</td><td>Carlos Méndez</td><td>2</td><td>Mesa 2</td><td><span class="src-pill src-web">Web</span></td><td><span class="status-pill s-prep">Pendiente</span></td></tr>
+              <tr><td>19:00</td><td>Empresa XYZ</td><td>12</td><td>Salón VIP</td><td><span class="src-pill src-app">App</span></td><td><span class="status-pill s-ready">Confirmada</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-reportes" style="display:none">
+      <div class="metrics-row" style="margin-bottom:14px">
+        <div class="metric-card"><div class="metric-label">Ventas turno</div><div class="metric-value metric-ok">Bs 4,280</div><div class="metric-sub">47 comandas</div></div>
+        <div class="metric-card"><div class="metric-label">Ticket promedio</div><div class="metric-value">Bs 91</div><div class="metric-sub">por mesa</div></div>
+        <div class="metric-card"><div class="metric-label">SLA cumplido</div><div class="metric-value metric-ok">91%</div><div class="metric-sub">objetivo 90%</div></div>
+        <div class="metric-card"><div class="metric-label">Cancelaciones</div><div class="metric-value metric-warn">2</div><div class="metric-sub">con auditoría</div></div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-header">Platillos más vendidos hoy</div>
+        <div class="mini-row"><div style="font-weight:500">Lomo a la plancha</div><div>12 pedidos · Bs 780</div></div>
+        <div class="mini-row"><div style="font-weight:500">Pollo a la parrilla</div><div>9 pedidos · Bs 540</div></div>
+        <div class="mini-row"><div style="font-weight:500">Ensalada César</div><div>8 pedidos · Bs 320</div></div>
+        <div class="mini-row"><div style="font-weight:500">Ceviche clásico</div><div>7 pedidos · Bs 420</div></div>
+        <div class="mini-row"><div style="font-weight:500">Fondant chocolate</div><div>4 pedidos · Bs 200</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const cmds=[
+  {id:'017',src:'mesero',table:'Mesa 4',dish:'Lomo a la plancha x2',custom:'Sin sal — lactosa',queue:3,eta:0,status:'prep'},
+  {id:'019',src:'web',table:'Mesa 2',dish:'Ensalada César x2',custom:'Sin crutones',queue:2,eta:4,status:'prep'},
+  {id:'020',src:'mesero',table:'Mesa 5',dish:'Fondant chocolate',custom:'Sin gluten',queue:1,eta:9,status:'prep'},
+  {id:'021',src:'app',table:'Mesa 7',dish:'Pollo a la parrilla',custom:'Sin picante',queue:2,eta:6,status:'prep'},
+  {id:'022',src:'app',table:'Mesa 9',dish:'Ceviche clásico',custom:'',queue:1,eta:10,status:'prep'},
+  {id:'023',src:'wa',table:'Delivery',dish:'Churrasco + papas',custom:'',queue:3,eta:14,status:'queue'},
+  {id:'024',src:'wa',table:'Mesa 1',dish:'Sopa del día',custom:'Sin cilantro',queue:1,eta:5,status:'queue'},
+  {id:'025',src:'app',table:'Mesa 11',dish:'Milanesa completa',custom:'',queue:2,eta:12,status:'queue'},
+];
+
+const srcClass={app:'src-app',mesero:'src-mesero',wa:'src-wa',web:'src-web'};
+const srcLabel={app:'App',mesero:'Mesero',wa:'WhatsApp',web:'Web'};
+const stStatus={queue:'s-queue',prep:'s-prep',ready:'s-ready'};
+const stLabel={queue:'En cola',prep:'En preparación',ready:'Listo'};
+
+let activeFilter='all';
+
+function renderTable(){
+  const statusF=document.getElementById('filter-status').value;
+  const tbody=document.getElementById('cmd-tbody');
+  let rows=cmds.filter(c=>{
+    if(activeFilter==='custom') return c.custom!=='';
+    if(activeFilter!=='all'&&activeFilter!=='custom') return c.src===activeFilter;
+    return true;
+  }).filter(c=> statusF==='all'||c.status===statusF);
+  tbody.innerHTML=rows.map(c=>`
+    <tr>
+      <td style="font-weight:500">#${c.id}</td>
+      <td><span class="src-pill ${srcClass[c.src]}">${srcLabel[c.src]}</span></td>
+      <td>${c.table}</td>
+      <td>${c.dish}</td>
+      <td>${c.custom?`<span class="custom-flag">${c.custom}</span>`:'-'}</td>
+      <td>${c.queue} pedido${c.queue>1?'s':''} antes</td>
+      <td class="eta-cell">${c.eta===0?'<span style="color:#E24B4A">DEMORADO</span>':c.eta+' min'}</td>
+      <td><span class="status-pill ${stStatus[c.status]}">${stLabel[c.status]}</span></td>
+      <td><button class="action-btn" onclick="markReady('${c.id}')">Listo</button></td>
+    </tr>`).join('');
+}
+
+function markReady(id){
+  const c=cmds.find(x=>x.id===id);
+  if(c){c.status='ready';renderTable();}
+}
+
+function toggleFilter(el,val){
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  activeFilter=val;
+  renderTable();
+}
+
+function showView(v){
+  ['kds','comandas','nueva','inventario','reservas','reportes'].forEach(n=>{
+    const el=document.getElementById('view-'+n);
+    if(el) el.style.display=n===v?'block':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(v==='comandas') renderTable();
+  document.getElementById('alert-delay').style.display='none';
+  if(v==='kds') setTimeout(()=>{document.getElementById('alert-delay').style.display='flex';},800);
+}
+
+function filterChannel(ch){
+  activeFilter=ch;
+  showView('comandas');
+  renderTable();
+  const pills=document.querySelectorAll('.filter-pill');
+  pills.forEach(p=>{
+    p.classList.remove('on');
+    if((ch==='all'&&p.textContent==='Todos')||(p.textContent.toLowerCase().includes(ch))) p.classList.add('on');
+  });
+}
+
+const selectedTags=new Set();
+function addTag(el,tag){
+  if(selectedTags.has(tag)){selectedTags.delete(tag);el.classList.remove('on');}
+  else{selectedTags.add(tag);el.classList.add('on');}
+  updateEtaPreview();
+}
+
+function updateEtaPreview(){
+  const station=document.getElementById('new-station').value;
+  const queueMap={'Grill / plancha':3,'Fríos / ensaladas':2,'Pastelería':1};
+  const q=queueMap[station]||1;
+  const base=station.includes('Grill')?18:station.includes('Fríos')?12:15;
+  const extra=selectedTags.size*2;
+  const total=base+(q*3)+extra;
+  document.getElementById('eta-preview').innerHTML=`ETA estimado: <strong>${total} min</strong> · ${q} pedido${q>1?'s':''} en cola`;
+}
+
+document.addEventListener('change',e=>{if(e.target.id==='new-station')updateEtaPreview();});
+
+function sendComanda(){
+  const table=document.getElementById('new-table').value||'Sin asignar';
+  const dish=document.getElementById('new-dish').value||'Platillo';
+  const ch=document.getElementById('new-channel').value;
+  const station=document.getElementById('new-station').value;
+  const tags=[...selectedTags].join(', ');
+  const queueMap={'Grill / plancha':3,'Fríos / ensaladas':2,'Pastelería':1};
+  const q=queueMap[station]||1;
+  const base=station.includes('Grill')?18:station.includes('Fríos')?12:15;
+  const total=base+(q*3)+(selectedTags.size*2);
+  const newId=String(Math.floor(Math.random()*90)+30);
+  cmds.push({id:newId,src:ch,table:table,dish:dish,custom:tags,queue:q+1,eta:total,status:'queue'});
+  const cnt=parseInt(document.getElementById('kds-cnt').textContent)+1;
+  document.getElementById('kds-cnt').textContent=cnt;
+  document.getElementById('cmd-cnt').textContent=cnt;
+  document.getElementById('total-queue').textContent=cnt;
+  document.getElementById('m-queue').textContent=cnt;
+  document.getElementById('send-confirm').style.display='block';
+  document.getElementById('send-confirm').innerHTML=`Comanda #${newId} enviada a <strong>${station}</strong> — ETA <strong>${total} min</strong> (${q+1} en cola). Canal: ${srcLabel[ch]}`;
+  selectedTags.clear();
+  document.querySelectorAll('#custom-tags .filter-pill').forEach(p=>p.classList.remove('on'));
+  document.getElementById('new-dish').value='';
+  document.getElementById('new-table').value='';
+  document.getElementById('eta-preview').innerHTML='';
+}
+
+function bumpGrill(){
+  const el=document.getElementById('grill-orders');
+  const first=el.querySelector('.kds-order');
+  if(first){
+    first.style.opacity='0.3';
+    setTimeout(()=>first.remove(),400);
+    const qEl=document.getElementById('grill-q');
+    const q=parseInt(qEl.textContent)-1;
+    qEl.textContent=Math.max(0,q)+' en cola';
+    const tot=parseInt(document.getElementById('total-queue').textContent)-1;
+    document.getElementById('total-queue').textContent=Math.max(0,tot);
+    document.getElementById('m-queue').textContent=Math.max(0,tot);
+    document.getElementById('kds-cnt').textContent=Math.max(0,tot);
+    document.getElementById('cmd-cnt').textContent=Math.max(0,tot);
+  }
+}
+
+function bumpFrios(){
+  const tot=parseInt(document.getElementById('total-queue').textContent)-1;
+  document.getElementById('total-queue').textContent=Math.max(0,tot);
+  document.getElementById('m-queue').textContent=Math.max(0,tot);
+}
+
+function tick(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock-el').textContent=h+':'+m+':'+s;
+}
+tick();
+setInterval(tick,1000);
+setTimeout(()=>{document.getElementById('alert-delay').style.display='flex';},800);
+updateEtaPreview();
+</script>
